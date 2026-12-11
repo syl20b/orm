@@ -499,10 +499,12 @@ complete list of supported helper methods available:
         public function notIn($x, $y); // Returns Expr\Func instance
 
         // Example - $qb->expr()->like('u.firstname', $qb->expr()->literal('Gui%'))
-        public function like($x, $y); // Returns Expr\Comparison instance
+        // Example - $qb->expr()->like('u.name', ':pattern', '!') // u.name LIKE :pattern ESCAPE '!'
+        public function like($x, $y, ?string $escapeChar = null); // Returns Expr\Comparison instance
 
         // Example - $qb->expr()->notLike('u.firstname', $qb->expr()->literal('Gui%'))
-        public function notLike($x, $y); // Returns Expr\Comparison instance
+        // Example - $qb->expr()->notLike('u.name', ':pattern', '!') // u.name NOT LIKE :pattern ESCAPE '!'
+        public function notLike($x, $y, ?string $escapeChar = null); // Returns Expr\Comparison instance
 
         // Example - $qb->expr()->between('u.id', '1', '10')
         public function between($val, $x, $y); // Returns Expr\Func

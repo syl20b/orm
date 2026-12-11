@@ -460,23 +460,25 @@ class Expr
     /**
      * Creates a LIKE() comparison expression with the given arguments.
      *
-     * @param string $x Field in string format to be inspected by LIKE() comparison.
-     * @param mixed  $y Argument to be used in LIKE() comparison.
+     * @param string      $x          Field in string format to be inspected by LIKE() comparison.
+     * @param mixed       $y          Argument to be used in LIKE() comparison.
+     * @param string|null $escapeChar Optional single character used to escape "%" and "_" in the pattern.
      */
-    public function like(string $x, mixed $y): Expr\Comparison
+    public function like(string $x, mixed $y, string|null $escapeChar = null): Expr\Comparison
     {
-        return new Expr\Comparison($x, 'LIKE', $y);
+        return new Expr\Like($x, Expr\Like::LIKE, $y, $escapeChar);
     }
 
     /**
      * Creates a NOT LIKE() comparison expression with the given arguments.
      *
-     * @param string $x Field in string format to be inspected by LIKE() comparison.
-     * @param mixed  $y Argument to be used in LIKE() comparison.
+     * @param string      $x          Field in string format to be inspected by LIKE() comparison.
+     * @param mixed       $y          Argument to be used in LIKE() comparison.
+     * @param string|null $escapeChar Optional single character used to escape "%" and "_" in the pattern.
      */
-    public function notLike(string $x, mixed $y): Expr\Comparison
+    public function notLike(string $x, mixed $y, string|null $escapeChar = null): Expr\Comparison
     {
-        return new Expr\Comparison($x, 'NOT LIKE', $y);
+        return new Expr\Like($x, Expr\Like::NOT_LIKE, $y, $escapeChar);
     }
 
     /**

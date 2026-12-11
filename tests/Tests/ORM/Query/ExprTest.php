@@ -13,6 +13,7 @@ use Doctrine\ORM\Query\Expr\From;
 use Doctrine\ORM\Query\Expr\Func;
 use Doctrine\ORM\Query\Expr\GroupBy;
 use Doctrine\ORM\Query\Expr\Join;
+use Doctrine\ORM\Query\Expr\Like;
 use Doctrine\ORM\Query\Expr\Literal;
 use Doctrine\ORM\Query\Expr\Math;
 use Doctrine\ORM\Query\Expr\OrderBy;
@@ -184,6 +185,61 @@ class ExprTest extends OrmTestCase
     public function testNotLikeExpr(): void
     {
         self::assertEquals('a.description NOT LIKE :description', (string) $this->expr->notLike('a.description', ':description'));
+    }
+
+    public function testLikeExprWithEscapeChar(): void
+    {
+        self::assertEquals(
+            "a.description LIKE :description ESCAPE '!'",
+            (string) $this->expr->like('a.description', ':description', '!'),
+        );
+    }
+
+    public function testNotLikeExprWithEscapeChar(): void
+    {
+        self::assertEquals(
+            "a.description NOT LIKE :description ESCAPE '!'",
+            (string) $this->expr->notLike('a.description', ':description', '!'),
+        );
+    }
+
+    public function testLikeEscapeCharIsQuotedAsDqlLiteral(): void
+    {
+        self::assertEquals("a.name LIKE :p ESCAPE ''''", (string) $this->expr->like('a.name', ':p', "'"));
+    }
+
+    public function testLikeExprWithEscapeCharIsAComparison(): void
+    {
+        $like = $this->expr->like('a.name', ':p', '\\');
+
+        self::assertInstanceOf(Comparison::class, $like);
+        self::assertInstanceOf(Like::class, $like);
+        self::assertSame('LIKE', $like->getOperator());
+        self::assertSame('\\', $like->getEscapeChar());
+    }
+
+    public function testLikeExprWithEscapeCharCanBeComposed(): void
+    {
+        $andx = $this->expr->andX($this->expr->like('a.name', ':p', '!'), 'a.id = 1');
+        $orx  = $this->expr->orX($this->expr->notLike('a.name', ':p', '!'), 'a.id = 1');
+
+        self::assertEquals("a.name LIKE :p ESCAPE '!' AND a.id = 1", (string) $andx);
+        self::assertEquals("a.name NOT LIKE :p ESCAPE '!' OR a.id = 1", (string) $orx);
+    }
+
+    #[DataProvider('provideInvalidLikeEscapeChars')]
+    public function testLikeRejectsInvalidEscapeChar(string $escapeChar): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        $this->expr->like('a.name', ':p', $escapeChar);
+    }
+
+    /** @return Generator<string, array{string}> */
+    public static function provideInvalidLikeEscapeChars(): Generator
+    {
+        yield 'empty' => [''];
+        yield 'two characters' => ['!!'];
     }
 
     public function testConcatExpr(): void

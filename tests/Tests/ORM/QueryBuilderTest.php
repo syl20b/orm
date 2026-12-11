@@ -319,6 +319,32 @@ class QueryBuilderTest extends OrmTestCase
         $this->assertValidQueryBuilder($qb, 'SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.id = :uid');
     }
 
+    public function testWhereLikeWithEscapeChar(): void
+    {
+        $qb = $this->entityManager->createQueryBuilder()
+            ->select('u')
+            ->from(CmsUser::class, 'u');
+        $qb->where($qb->expr()->like('u.name', ':name', '!'));
+
+        $this->assertValidQueryBuilder(
+            $qb,
+            "SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.name LIKE :name ESCAPE '!'",
+        );
+    }
+
+    public function testWhereNotLikeWithEscapeChar(): void
+    {
+        $qb = $this->entityManager->createQueryBuilder()
+            ->select('u')
+            ->from(CmsUser::class, 'u');
+        $qb->where($qb->expr()->notLike('u.name', ':name', '!'));
+
+        $this->assertValidQueryBuilder(
+            $qb,
+            "SELECT u FROM Doctrine\Tests\Models\CMS\CmsUser u WHERE u.name NOT LIKE :name ESCAPE '!'",
+        );
+    }
+
     public function testWhereWithUnexpectedNamedArguments(): void
     {
         $qb = $this->entityManager->createQueryBuilder()

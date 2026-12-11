@@ -18,6 +18,7 @@ class Orx extends Composite
     /** @var list<class-string<Stringable>> */
     protected array $allowedClasses = [
         Comparison::class,
+        Like::class,
         Func::class,
         Andx::class,
         self::class,
